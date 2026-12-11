@@ -44,6 +44,7 @@ export default function TabLayout() {
     const timeout = setTimeout(() => {
       // Keep chat as first paint, then warm up other tabs in background.
       (router as any).prefetch?.('/(protected)/(tabs)/stats');
+      (router as any).prefetch?.('/(protected)/(tabs)/wir');
       (router as any).prefetch?.('/(protected)/(tabs)/learn');
       (router as any).prefetch?.('/(protected)/(tabs)/feedback');
     }, 250);
@@ -65,6 +66,7 @@ export default function TabLayout() {
           }}>
       <Tabs.Screen name="index" options={{ title: 'Chat' }} />
       <Tabs.Screen name="stats" options={{ title: 'Statistik' }} />
+      <Tabs.Screen name="wir" options={{ title: 'Wir' }} />
       <Tabs.Screen name="learn" options={{ title: 'Lernen' }} />
       <Tabs.Screen name="feedback" options={{ title: 'Feedback' }} />
     </Tabs>

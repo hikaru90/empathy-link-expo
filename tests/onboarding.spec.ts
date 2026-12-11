@@ -26,22 +26,22 @@ test.describe('onboarding', () => {
     // Clear onboarding so modal appears
     await page.evaluate((key) => localStorage.removeItem(key), ONBOARDING_STORAGE_KEY);
     await page.reload();
-    await expect(page.getByText('Willkommen bei Empathy-Link')).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText('Willkommen bei pause')).toBeVisible({ timeout: 10000 });
   });
 
   test('shows onboarding modal', async ({ page }) => {
-    await expect(page.getByText('Willkommen bei Empathy-Link')).toBeVisible();
+    await expect(page.getByText('Willkommen bei pause')).toBeVisible();
     await expect(page.getByText('Überspringen')).toBeVisible();
   });
 
   test('skip closes onboarding', async ({ page }) => {
     await page.getByText('Überspringen').click();
-    await expect(page.getByText('Willkommen bei Empathy-Link')).not.toBeVisible();
+    await expect(page.getByText('Willkommen bei pause')).not.toBeVisible();
     await expect(page.getByText('Chat')).toBeVisible();
   });
 
   test('can go through steps with Weiter', async ({ page }) => {
-    await expect(page.getByText('Willkommen bei Empathy-Link')).toBeVisible();
+    await expect(page.getByText('Willkommen bei pause')).toBeVisible();
     await page.getByText('Weiter').click();
     await expect(page.getByText('Was möchtest du erreichen?')).toBeVisible();
     await page.getByText('Weiter').click();
@@ -58,7 +58,7 @@ test.describe('onboarding', () => {
       }
     }
     await page.getByText("Los geht's").click();
-    await expect(page.getByText('Willkommen bei Empathy-Link')).not.toBeVisible();
+    await expect(page.getByText('Willkommen bei pause')).not.toBeVisible();
     await expect(page.getByText('Chat')).toBeVisible();
   });
 });

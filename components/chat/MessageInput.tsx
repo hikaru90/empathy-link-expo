@@ -5,11 +5,13 @@
 import Swirl from '@/assets/icons/Swirl';
 import baseColors from '@/baseColors.config';
 import { useChat } from '@/hooks/use-chat';
+import { useVoiceInput } from '@/hooks/use-voice-input';
 import { getFeelings, getNeeds, type Feeling, type Need } from '@/lib/api/chat';
+import * as m from '@/src/paraglide/messages';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Heart, Send } from 'lucide-react-native';
+import { Heart, Mic, Send } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, Keyboard, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import GroupedFeelingsSelector from './GroupedFeelingsSelector';
 import GroupedNeedsSelector from './GroupedNeedsSelector';
 
@@ -26,7 +28,32 @@ export default function MessageInput({ onSelectorStateChange }: MessageInputProp
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const { sendMessage, isSending } = useChat();
+  const {
+    isRecording,
+    isTranscribing,
+    error: voiceError,
+    clearError: clearVoiceError,
+    startRecording,
+    stopAndTranscribe,
+  } = useVoiceInput();
   const textInputRef = useRef<TextInput>(null);
+  const recordingPulse = useRef(new Animated.Value(1)).current;
+
+  // Pulse the red recording indicator while recording
+  useEffect(() => {
+    if (!isRecording) {
+      recordingPulse.setValue(1);
+      return;
+    }
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(recordingPulse, { toValue: 0.25, duration: 600, useNativeDriver: true }),
+        Animated.timing(recordingPulse, { toValue: 1, duration: 600, useNativeDriver: true }),
+      ])
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [isRecording, recordingPulse]);
 
   // Handle keyboard show/hide using React Native's Keyboard API
   useEffect(() => {
@@ -135,6 +162,25 @@ export default function MessageInput({ onSelectorStateChange }: MessageInputProp
     setFeelingSelectorVisible(false);
     setNeedSelectorVisible(prev => !prev);
   }, []);
+
+  // Push-to-talk: hold the mic button to record, release to transcribe.
+  // The transcript is placed into the input (not sent) so the user can review it.
+  const handleMicPressIn = useCallback(() => {
+    if (isTranscribing || isSending) return;
+    startRecording();
+  }, [isTranscribing, isSending, startRecording]);
+
+  const handleMicPressOut = useCallback(async () => {
+    if (!isRecording) return;
+    const transcript = await stopAndTranscribe();
+    if (transcript) {
+      setText(transcript);
+      // Focus the input so the user can review and send the transcript
+      setTimeout(() => {
+        textInputRef.current?.focus();
+      }, 100);
+    }
+  }, [isRecording, stopAndTranscribe]);
 
   // Tab bar height constant (matches TabBar.tsx: height 70)
   const TAB_BAR_HEIGHT = 70;
@@ -250,6 +296,31 @@ export default function MessageInput({ onSelectorStateChange }: MessageInputProp
             />
           </View>
 
+          {/* Voice status line: recording / transcribing / error */}
+          {(isRecording || isTranscribing || voiceError) && (
+            <View className="flex-row items-center px-3 pb-1 gap-1.5">
+              {isRecording && (
+                <Animated.View
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: '#E5484D',
+                    opacity: recordingPulse,
+                  }}
+                />
+              )}
+              {isTranscribing && <ActivityIndicator size="small" />}
+              <Text
+                className="text-xs flex-shrink"
+                style={{ color: voiceError ? '#E5484D' : 'rgba(0, 0, 0, 0.6)' }}
+                onPress={voiceError ? clearVoiceError : undefined}
+              >
+                {voiceError ?? (isRecording ? m.voice_recording() : m.voice_transcribing())}
+              </Text>
+            </View>
+          )}
+
           {/* Action Buttons */}
           <View className="flex-row px-3 pb-2 gap-3 justify-between w-full">
             <View className="flex-row gap-2 items-center">
@@ -290,23 +361,44 @@ export default function MessageInput({ onSelectorStateChange }: MessageInputProp
               </TouchableOpacity>
 
             </View>
-            <TouchableOpacity
-              onPress={handleSend}
-              disabled={isSending || !text.trim()}
-              className="rounded-3xl size-10 justify-center items-center shadow-md shadow-black/10"
-              style={{
-                backgroundColor: isSending || !text.trim()
-                  ? baseColors.forest + '33'
-                  : `${baseColors.forest}`
-              }}
-              activeOpacity={0.7}
-            >
-              {isSending ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Send size={16} color={isSending || !text.trim() ? "#ffffff" : "#ffffff"} />
-              )}
-            </TouchableOpacity>
+            <View className="flex-row items-center gap-2">
+              {/* Push-to-talk mic button */}
+              <TouchableOpacity
+                onPressIn={handleMicPressIn}
+                onPressOut={handleMicPressOut}
+                disabled={isTranscribing || isSending}
+                className="rounded-full size-10 justify-center items-center shadow-md shadow-black/10 border border-black/5"
+                style={{
+                  backgroundColor: isRecording ? '#E5484D' : baseColors.white,
+                }}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={m.voice_holdToTalk()}
+              >
+                {isTranscribing ? (
+                  <ActivityIndicator size="small" color={baseColors.forest} />
+                ) : (
+                  <Mic size={18} color={isRecording ? '#ffffff' : baseColors.forest} />
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={handleSend}
+                disabled={isSending || isRecording || isTranscribing || !text.trim()}
+                className="rounded-3xl size-10 justify-center items-center shadow-md shadow-black/10"
+                style={{
+                  backgroundColor: isSending || isRecording || isTranscribing || !text.trim()
+                    ? baseColors.forest + '33'
+                    : `${baseColors.forest}`
+                }}
+                activeOpacity={0.7}
+              >
+                {isSending ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Send size={16} color={isSending || !text.trim() ? "#ffffff" : "#ffffff"} />
+                )}
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </View>

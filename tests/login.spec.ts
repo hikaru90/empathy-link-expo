@@ -87,7 +87,7 @@ test.describe('login page', () => {
     console.log(`Waiting for redirect...`);
     
     // Check for onboarding title which appears after redirect
-    const welcomeTitle = page.getByText('Willkommen bei Empathy-Link');
+    const welcomeTitle = page.getByText('Willkommen bei pause');
     await expect(welcomeTitle).toBeVisible({ timeout: 20000 });
 
     if (await welcomeTitle.isVisible()) {

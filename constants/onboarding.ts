@@ -9,7 +9,7 @@ export type OnboardingStep = {
 
 export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
-    title: 'Willkommen bei Empathy-Link',
+    title: 'Willkommen bei pause',
     image: require('@/assets/images/illustration-speechbubbles.png'),
     content:
     'Schön, dass du hier bist. Wir unterstützen dich dabei, klarer und empathischer zu kommunizieren, um dich selbst und andere besser zu verstehen.',

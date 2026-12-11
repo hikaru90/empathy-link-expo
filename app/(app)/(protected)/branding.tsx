@@ -218,7 +218,7 @@ const brandData: BrandData = {
       {
         category: 'Brand Promise & Positioning',
         items: [
-          'Was verspricht Empathy-Link konkret?',
+          'Was verspricht pause konkret?',
           'Wo steht die Marke im Markt? (Competitive Landscape)',
           'Unique Selling Proposition (USP)',
         ],
@@ -278,7 +278,7 @@ const brandData: BrandData = {
       {
         priority: 'Hoch',
         item: 'Brand Promise formulieren',
-        description: 'Was verspricht Empathy-Link konkret? Messbar, nachvollziehbar, einzigartig',
+        description: 'Was verspricht pause konkret? Messbar, nachvollziehbar, einzigartig',
       },
     ],
   },

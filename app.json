@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Empathy-Link",
+    "name": "pause",
     "slug": "empathy-link-expo",
     "version": "0.2.0",
     "orientation": "portrait",
@@ -14,13 +14,11 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.hikaru90.empathylinkexpo",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMicrophoneUsageDescription": "Erlaube pause, deine Sprache in Text umzuwandeln"
       }
     },
     "android": {
-      "blockedPermissions": [
-        "android.permission.RECORD_AUDIO"
-      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -47,7 +45,7 @@
       [
         "expo-audio",
         {
-          "recordAudioAndroid": false
+          "recordAudioAndroid": true
         }
       ],
       [

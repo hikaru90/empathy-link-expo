@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { usePathname, useRouter } from 'expo-router';
-import { BarChart3, Book, BotMessageSquare, MessageCirclePlus } from 'lucide-react-native';
+import { BarChart3, Book, BotMessageSquare, HeartHandshake, MessageCirclePlus } from 'lucide-react-native';
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -12,6 +12,7 @@ const ICON_SIZE = 18;
 const tabs = [
   { name: 'index', path: '/(protected)/(tabs)/', label: 'Chat', icon: BotMessageSquare, highlight: false, testID: 'tab-chat' },
   { name: 'stats', path: '/(protected)/(tabs)/stats', label: 'Statistik', icon: BarChart3, highlight: false, testID: 'tab-stats' },
+  { name: 'wir', path: '/(protected)/(tabs)/wir', label: 'Wir', icon: HeartHandshake, highlight: false, testID: 'tab-wir' },
   { name: 'learn', path: '/(protected)/(tabs)/learn', label: 'Lernen', icon: Book, highlight: false, testID: 'tab-learn' },
   { name: 'feedback', path: '/(protected)/(tabs)/feedback', label: 'Feedback', icon: MessageCirclePlus, highlight: true, testID: 'tab-feedback' },
 ];
@@ -36,6 +37,10 @@ export default function TabBar() {
     if (path.includes('/learn')) {
       return pathname.includes('/learn');
     }
+    // Match wir tab
+    if (path.includes('/wir')) {
+      return pathname.includes('/wir');
+    }
     // Match feedback tab
     if (path.includes('/feedback')) {
       return pathname.includes('/feedback');
@@ -43,8 +48,10 @@ export default function TabBar() {
     // Index (Chat): active when we're on the root tab (pathname varies by platform/routing)
     const onStats = pathname.includes('/stats') || pathname.includes('/analysis');
     const onLearn = pathname.includes('/learn');
+    const onWir = pathname.includes('/wir');
     const onFeedback = pathname.includes('/feedback');
-    return !onStats && !onLearn && !onFeedback;
+    const onInvite = pathname.includes('/invite');
+    return !onStats && !onLearn && !onWir && !onFeedback && !onInvite;
   };
 
   return (

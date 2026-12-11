@@ -258,22 +258,14 @@ export default function SigninScreen() {
               letterSpacing: 1,
             }}
           >
-            Empathy
+            pause
           </Text>
           <View style={{ marginBottom: -2 }}>
             <SparklePill />
           </View>
-          <Text style={{
-            fontWeight: 'bold',
-            fontSize: 22,
-            color: baseColors.forest,
-            letterSpacing: 1,
-          }}>
-            Link
-          </Text>
         </View>
         <Text className="text-center" style={{ color: baseColors.forest + '99' }}>
-          Melde dich in deinem Empathy-Link Konto an
+          Melde dich in deinem pause Konto an
         </Text>
       </View>
 

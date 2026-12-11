@@ -109,7 +109,7 @@ export default function UserGoal({ selectedGoal = '', onSelectGoal }: UserGoalPr
           >
             <View style={styles.pickerSheetInner} pointerEvents="box-none">
               <View style={styles.pickerHandle} />
-              <Text style={styles.pickerTitle}>Was möchtest du mit Empathy-Link erreichen?</Text>
+              <Text style={styles.pickerTitle}>Was möchtest du mit pause erreichen?</Text>
               <ScrollView style={styles.drawerScroll} showsVerticalScrollIndicator={false}>
                 {USER_GOALS.map((goal) => (
                   <TouchableOpacity

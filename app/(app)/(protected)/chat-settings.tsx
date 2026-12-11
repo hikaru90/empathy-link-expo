@@ -207,7 +207,7 @@ export default function ChatSettingsPage() {
           {/* User Goal */}
           <View style={styles.settingCard}>
             <View style={styles.settingHeader}>
-              <Text style={styles.settingTitle}>Was möchtest du mit Empathy-Link erreichen?</Text>
+              <Text style={styles.settingTitle}>Was möchtest du mit pause erreichen?</Text>
               <Text style={styles.settingDescription}>
                 Dein Ziel aus der Einführung
               </Text>
